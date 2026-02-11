@@ -1,58 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moving No Button</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      margin-top: 100px;
-      height: 100vh;
-      overflow: hidden;
-      position: relative;
-    }
-
-    #yes, #no {
-      padding: 10px 20px;
-      font-size: 18px;
-      cursor: pointer;
-      position: relative;
-    }
-
-    #no {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Be My Valentine?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: pink;
+            overflow: hidden;
+            margin: 0;
+        }
+        .box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+        button {
+            padding: 10px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        #yes {
+            background: #ff4d6d;
+            color: white;
+            transition: transform 0.2s ease;
+        }
+        #no {
+            background: #888;
+            color: white;
+            position: absolute;
+        }
+        .heart {
+            position: fixed;
+            top: -10px;
+            font-size: 20px;
+            animation: fall linear infinite;
+            color: red;
+        }
+        @keyframes fall {
+            from { transform: translateY(-10vh); }
+            to { transform: translateY(110vh); }
+        }
+    </style>
 </head>
 <body>
-  <h1>Do you love me? ❤️</h1>
-  <button id="yes">Yes</button>
-  <button id="no">No</button>
+    <audio id="loveSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_6e86c2bb4c.mp3"></audio>
 
-  <script>
-    const noBtn = document.getElementById('no');
+    <div class="box">
+        <h1>Will you be my Valentine? ❤️</h1>
+        <button id="yes">Yes</button>
+        <button id="no">No</button>
+    </div>
 
-    document.addEventListener('mousemove', (e) => {
-      const mouseX = e.clientX;
-      const mouseY = e.clientY;
-      const rect = noBtn.getBoundingClientRect();
-      const btnX = rect.left + rect.width / 2;
-      const btnY = rect.top + rect.height / 2;
-      const dist = Math.hypot(mouseX - btnX, mouseY - btnY);
+    <script>
+        const noBtn = document.getElementById('no');
+        const yesBtn = document.getElementById('yes');
+        const sound = document.getElementById('loveSound');
 
-      if (dist < 120) {
-        let newX = Math.random() * (window.innerWidth - rect.width);
-        let newY = Math.random() * (window.innerHeight - rect.height);
+        // Make NO button run away but stay on screen
+        document.addEventListener('mousemove', (e) => {
+            const rect = noBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
 
-        noBtn.style.left = newX + 'px';
-        noBtn.style.top = newY + 'px';
-      }
-    });
-  </script>
+            const distance = Math.hypot(
+                e.clientX - btnCenterX,
+                e.clientY - btnCenterY
+            );
+
+            // If cursor is near, move the NO button
+            if (distance < 150) {
+                const padding = 20; // keep button inside the screen
+
+                let newX = Math.random() * (window.innerWidth - rect.width - padding * 2) + padding;
+                let newY = Math.random() * (window.innerHeight - rect.height - padding * 2) + padding;
+
+                noBtn.style.left = newX + "px";
+                noBtn.style.top = newY + "px";
+            }
+        });
+
+        // YES button grows
+        yesBtn.addEventListener("mouseover", () => {
+            yesBtn.style.transform = "scale(1.3)";
+        });
+        yesBtn.addEventListener("mouseout", () => {
+            yesBtn.style.transform = "scale(1)";
+        });
+
+        yesBtn.addEventListener("click", () => {
+            sound.play();
+            alert("Yay! ❤️ You made my day!");
+        });
+
+        // Falling hearts
+        function createHeart() {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerText = "❤️";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration =
+                3 + Math.random() * 3 + "s";
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+
+        setInterval(createHeart, 300);
+    </script>
 </body>
 </html>
